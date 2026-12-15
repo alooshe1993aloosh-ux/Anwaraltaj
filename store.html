@@ -217,6 +217,7 @@ footer{padding:8px 16px 16px}
 .summary-line strong{color:var(--acc)}
 label{display:block;font-weight:700;font-size:13.5px;margin:14px 0 6px}
 input[type=text],input[type=search],input[type=password],textarea{width:100%;font:inherit;font-size:14.5px;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);transition:border-color .15s;backdrop-filter:blur(8px)}
+.pw-wrap{position:relative;width:100%;margin:0 0 10px}.pw-wrap input{padding-left:78px}.pw-toggle{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;background:var(--surface);color:var(--acc);font:inherit;font-size:12px;font-weight:800;padding:7px 9px;cursor:pointer}.pw-toggle:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 textarea{resize:vertical;min-height:60px}
 
@@ -431,6 +432,7 @@ textarea{resize:vertical;min-height:60px}
 <div id="bar">
   <div class="wrap">
     <button class="btn" id="open" disabled>اختر مواد لتبدأ الطلبية</button>
+    <button class="btn ghost" id="myOrdersBar" type="button" style="margin-top:7px">طلباتي السابقة</button>
   </div>
 </div>
 
@@ -451,6 +453,7 @@ textarea{resize:vertical;min-height:60px}
     <textarea id="gnote" placeholder="مثال: التوصيل صباحاً / الدفع نقداً"></textarea>
     <div style="height:14px"></div>
     <button class="btn" id="send" type="button">إرسال الطلبية عبر واتساب</button>
+    <button class="btn ghost" id="myBackupOrders" type="button">طلباتي السابقة / تعديل طلبية</button>
     <button class="btn ghost" id="copy" type="button">نسخ نص الطلبية</button>
     <button class="btn ghost" id="close" type="button">رجوع ومتابعة التسوق</button>
   </div>
@@ -471,8 +474,8 @@ textarea{resize:vertical;min-height:60px}
 </div>
 
 <div id="lg"><div class="bx"><h2>مؤسسة أنوار التاج</h2><p id="lgMsg">جارٍ التحميل...</p>
-<div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
-<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام فقط، بدون فراغ وبدون رموز مثل - _ .</div><input id="rgP" autocomplete="off" placeholder="كلمة المرور التي تريدها"><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
+<div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><div class="pw-wrap"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button class="pw-toggle" type="button" data-pw-target="lgP" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></div><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
+<div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام فقط، بدون فراغ وبدون رموز مثل - _ .</div><div class="pw-wrap"><input id="rgP" type="password" autocomplete="new-password" placeholder="كلمة المرور التي تريدها"><button class="pw-toggle" type="button" data-pw-target="rgP" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button></div><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -483,6 +486,13 @@ const BACKUP={"items":[{"code":"021002","name":"متة خارطة 250 غ تصد�
 let D=BACKUP,items=[],byCode=new Map(),cat="الكل",view="all",L=[],shown=0,PAGE=30;
 const OPEN=new Set();
 const $=s=>document.querySelector(s);
+document.querySelectorAll(".pw-toggle").forEach(btn=>btn.addEventListener("click",()=>{
+  const field=document.getElementById(btn.dataset.pwTarget);if(!field)return;
+  const show=field.type==="password";field.type=show?"text":"password";
+  btn.textContent=show?"إخفاء":"إظهار";
+  btn.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");
+  btn.setAttribute("aria-pressed",String(show));
+}));
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).toLowerCase();
@@ -754,27 +764,63 @@ function buildOrderFile(){
   if(!L.length)return null;
   try{return new File([encA("V=2.0\n"+L.join("\n")+"\n")],"order.txt",{type:"text/plain"})}catch(e){return null}
 }
-$("#send").onclick=()=>{
+let editingBackupOrder="";
+function backupApiPost(payload){
+  if(!LG.token) return Promise.reject(new Error("سجّل الدخول من جديد"));
+  if(!LG_URL) return Promise.reject(new Error("لم يتم نشر رابط السكربت الاحتياطي بعد"));
+  return fetch(LG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+}
+function backupJsonp(params){
+  return new Promise((resolve,reject)=>{
+    const cb="ataCb"+Date.now()+Math.floor(Math.random()*10000),sc=document.createElement("script"),tm=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة الاتصال"))},15000);
+    function cleanup(){clearTimeout(tm);delete window[cb];sc.remove()}
+    window[cb]=v=>{cleanup();resolve(v)};params.callback=cb;
+    sc.src=LG_URL+"?"+new URLSearchParams(params).toString();sc.onerror=()=>{cleanup();reject(new Error("تعذّر الاتصال"))};document.head.appendChild(sc);
+  });
+}
+async function backupWaitSaved(key){
+  for(let i=0;i<8;i++){const r=await backupJsonp({t:"backup_order_status",token:LG.token,key});if(r&&r.saved)return r.id;await new Promise(ok=>setTimeout(ok,900));}
+  throw new Error("لم يصل تأكيد الحفظ بعد. احتفظ بطلبك ولا تعاود إرساله الآن؛ يمكنك المحاولة من طلباتي.");
+}
+async function backupSaveCurrent(m){
+  const key="ATKEY-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  const payload={t:editingBackupOrder?"backup_order_edit":"backup_order_save",token:LG.token,id:editingBackupOrder, key,shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+(LG.d?" | الموزع: "+LG.d:"")+"\n":"")+m,count:S.cart.length,total:cartTotal(),cart:S.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}))};
+  await backupApiPost(payload);
+  return await backupWaitSaved(key);
+}
+async function showBackupOrders(){
+  if(!LG.token){toast("سجّل الدخول أولاً");return}
+  try{
+    const r=await backupJsonp({t:"backup_orders",token:LG.token});if(!r.ok)throw new Error(r.err||"تعذّر تحميل الطلبات");
+    let box=document.getElementById("backupOrdersModal");if(!box){box=document.createElement("div");box.id="backupOrdersModal";box.className="modal";box.innerHTML='<div class="panel"><div class="panel-head"><h2>طلباتي</h2><button class="txt-btn" id="backupOrdersClose">إغلاق</button></div><div id="backupOrdersList"></div></div>';document.body.appendChild(box);box.querySelector("#backupOrdersClose").onclick=()=>box.classList.remove("open")}
+    const list=box.querySelector("#backupOrdersList");
+    list.innerHTML=r.orders.length?r.orders.map(o=>'<div class="summary-box" style="margin:10px 0;padding:12px"><b>'+esc(o.id)+'</b><div>'+esc(o.stamp)+' — '+esc(o.status||"بانتظار الاعتماد")+'</div><div>'+esc(o.count)+' صنف</div>'+(o.status==="تم"?'<small>الطلب معتمد ولا يمكن تعديله</small>':'<button class="btn ghost backup-edit" data-id="'+esc(o.id)+'">تعديل الطلبية</button>')+'</div>').join(""):'<p>لا توجد طلبات مسجلة.</p>';
+    list.querySelectorAll(".backup-edit").forEach(b=>b.onclick=()=>{const o=r.orders.find(x=>x.id===b.dataset.id);if(!o||!Array.isArray(o.cart))return toast("تعذّر قراءة تفاصيل الطلب");S.cart=o.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}));save();editingBackupOrder=o.id;bar();repaintAll();box.classList.remove("open");toast("عدّل الأصناف ثم اضغط حفظ التعديل")});
+    box.classList.add("open");
+  }catch(e){toast(e.message||"تعذّر تحميل الطلبات")}
+}
+
+$("#myBackupOrders").onclick=showBackupOrders;
+$("#myOrdersBar").onclick=showBackupOrders;
+$("#send").onclick=async()=>{
   if(!WA){toast("تعذّر تحميل رقم الواتساب، حدّث الصفحة وجرّب من جديد");return}
   if(!check())return;
   ls.s("shop",clean($("#shop").value));ls.s("phone",clean($("#phone").value));
   const m=message();
   $("#sheet").classList.remove("open");$("#waNum").textContent="+"+WA;
   const f=buildOrderFile();
-  const hook=(((D.settings||{})["رابط استلام الطلبات"]||"").trim())||LG_URL;
-  if(/^https:\/\//.test(hook)){
-    try{
-      const cnt=S.cart.length;
-      const send=b64=>fetch(hook,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+(LG.d?" | الموزع: "+LG.d:"")+"\n":"")+m+(MISS.length?"\n⚠ بلا ملف الأمين (ناقص معرّف): "+MISS.join(" "):""),count:cnt,total:cartTotal(),file:b64})}).catch(()=>{});
-      if(f)f.arrayBuffer().then(buf=>{let s2="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i++)s2+=String.fromCharCode(u[i]);send(btoa(s2))});
-      else send("");
-    }catch(e){}
-    $("#dFile").hidden=true;
-  }else{
-    $("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
-  }
-  $("#done").classList.add("open");
-  setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},hook?350:0);
+  const hook=LG_URL;
+  if(!hook){toast("لم يتم نشر السكربت الاحتياطي بعد؛ لم تُرسل الطلبية");return}
+  if(!LG.token){toast("انتهت جلسة الدخول، سجّل الدخول من جديد");return}
+  const btn=$("#send");btn.disabled=true;btn.textContent=editingBackupOrder?"جارٍ حفظ التعديل...":"جارٍ حفظ الطلبية...";
+  try{
+    const orderId=await backupSaveCurrent(m);
+    editingBackupOrder="";$("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+    $("#done").classList.add("open");
+    toast("تم حفظ الطلبية رقم "+orderId);
+    setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},350);
+  }catch(e){$("#sheet").classList.add("open");toast(e.message||"فشل حفظ الطلبية؛ لم نفتح واتساب")}
+  finally{btn.disabled=false;btn.textContent="إرسال الطلبية عبر واتساب"}
 };
 $("#dFile").onclick=()=>{
   const f=buildOrderFile();if(!f)return;
@@ -783,7 +829,7 @@ $("#dFile").onclick=()=>{
 $("#copy").onclick=()=>{if(check())copyText(message())};
 $("#dCopy").onclick=()=>copyText(message());
 $("#dBack").onclick=()=>{$("#done").classList.remove("open");$("#sheet").classList.add("open")};
-$("#dNew").onclick=()=>{S.cart=[];S.n={};save();$("#gnote").value="";$("#done").classList.remove("open");bar();repaintAll();if(view==="sel")render()};
+$("#dNew").onclick=()=>{editingBackupOrder="";S.cart=[];S.n={};save();$("#gnote").value="";$("#done").classList.remove("open");bar();repaintAll();if(view==="sel")render()};
 
 /* ===== المظهر والشريط ===== */
 (function(){const t=ls.g("theme");if(t)document.documentElement.dataset.theme=t})();
@@ -823,13 +869,13 @@ function track(){
   }catch(e){}
 }
 /* ===== تسجيل دخول الزبائن (تبويب "الزبائن" بالشيت) ===== */
-const LG={u:"",p:"",d:""};
-const LG_URL="https://script.google.com/macros/s/AKfycbyqVBmIlHeyAfkaUPHxdOCgEJ6LcVpToIsH7ini1fIF5rIshWUgdxQWbFnk76fZnDyX/exec";
+const LG={u:"",p:"",d:"",token:""};
+const LG_URL="https://script.google.com/macros/s/AKfycbySfEIJ3YkQ54DyqGe1A7US5FUiiRHkbY114Mxdwpcv6ngkxEIzN3te2YGI185x9s-V/exec"; // رابط Apps Script للنسخة الاحتياطية
 const lgHook=()=>LG_URL;
 const lgOn=()=>/^https:\/\//.test(lgHook());
 const lgCheck=(u,p,fresh)=>fetch(lgHook()+"?t=login&u="+encodeURIComponent(u)+"&p="+encodeURIComponent(p)+(fresh?"&fresh=1":"")).then(r=>r.json());
 function lgDone(r,u,p){
-  LG.u=u;LG.p=p;LG.d=r.dist||"";ls.s("lgu",u);ls.s("lgp",p);ls.s("lgwa",r.wa||"");ls.s("lgd",LG.d);
+  LG.u=u;LG.p=p;LG.d=r.dist||"";LG.token=r.token||ls.g("lgt")||"";if(LG.token)ls.s("lgt",LG.token);ls.s("lgu",u);ls.s("lgp",p);ls.s("lgwa",r.wa||"");ls.s("lgd",LG.d);
   if(r.wa){const w=normPhone(r.wa);if(w){WA=w;TEL=w.startsWith("963")?"0"+w.slice(3):"+"+w;const a=document.querySelector("#info a[href^='tel:']");if(a){a.href="tel:+"+WA;a.textContent=TEL}}}
   if(r.shop){ls.s("shop",r.shop);$("#shop").value=r.shop;$("#shop").readOnly=true}
   if(r.phone){ls.s("phone",r.phone);$("#phone").value=r.phone}
@@ -842,7 +888,7 @@ async function gate(){
   const u=ls.g("lgu"),p=ls.g("lgp");
   if(u&&p){
     try{const r=await lgCheck(u,p,false);if(r&&r.ok){lgDone(r,u,p);return}ls.s("lgp","");lgAsk(r&&r.off?"هذا الحساب موقوف":"")}
-    catch(e){lgDone({shop:ls.g("shop"),phone:ls.g("phone"),wa:ls.g("lgwa"),dist:ls.g("lgd")},u,p)}
+    catch(e){ls.s("lgp","");ls.s("lgt","");lgAsk("تعذّر الاتصال، يلزم تسجيل الدخول عند توفر الإنترنت") }
     return;
   }
   lgAsk("");
@@ -855,7 +901,7 @@ function evFlush(){
   Object.keys(EVADD).forEach(c=>{const it=byCode.get(c)||items.find(x=>String(x.code)===String(c));if(it&&EVADD[c]>0)EV.push([Date.now(),"add",it.name+" × "+EVADD[c]]);delete EVADD[c]});
   if(!EV.length)return;
   const list=EV.splice(0,40);
-  try{fetch(LG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:"ev",u:LG.u,list:list})}).catch(()=>{})}catch(e){}
+  /* تسجيل النشاط غير مفعل في هذه النسخة حتى لا يرسل بيانات إلى النظام القديم */
   if(EV.length)evT=setTimeout(evFlush,5000);
 }
 function ev(k,v){if(!LG.u||ls.g("noTrack"))return;EV.push([Date.now(),k,String(v==null?"":v)]);if(!evT)evT=setTimeout(evFlush,15000)}
