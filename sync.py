@@ -46,7 +46,9 @@ for x in rows:
     items.append({"code":x[0].strip(),"name":x[1].strip(),"u1":PAT.sub("",x[2]).strip(),"u2":x[3].strip(),"c2":n(x[4]),"u3":x[5].strip(),"c3":n(x[6]),"cat":x[7].strip(),"sale":x[8].strip(),"price":pf(x[9])})
     if x[12].strip()=="نعم": items[-1]["new"]=1
 P=prices_tab(st.get("عمود السعر","السعر"))
-if P is None:
+if P is None and any(it["price"] for it in items):
+    print("تبويب أسعار فاضي/غير موجود: استعملت أسعار عمود J من شيت المواد:",sum(1 for i in items if i["price"]),"من",len(items))
+elif P is None:
     # حماية: التبويب مفقود/فاضي -> نحافظ على آخر أسعار معروفة، وإلا عمود J
     old={}
     try:
