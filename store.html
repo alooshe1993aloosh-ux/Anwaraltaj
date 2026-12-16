@@ -334,6 +334,14 @@ textarea{resize:vertical;min-height:60px}
 .ord-lock{font-size:12.5px;color:var(--mute);font-weight:600}
 .ord-empty{display:grid;justify-items:center;gap:6px;padding:46px 10px;text-align:center;color:var(--mute)}
 .ord-empty div{font-size:42px}.ord-empty b{color:var(--ink);font-size:16px}.ord-empty span{font-size:13px}
+
+.ord-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:8px;font:inherit;font-weight:800;font-size:14.5px;padding:12px 16px;border-radius:15px;border:1.5px dashed var(--line-2);background:var(--acc-soft);color:var(--acc);cursor:pointer;transition:transform .12s,background .15s}
+.ord-btn:active{transform:scale(.98)}
+.ord-btn-ic{font-size:17px}
+.ord-badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:900;display:inline-grid;place-items:center}
+.ord-badge[hidden]{display:none}
+.ord.sk{height:118px;border-inline-start-color:var(--line);background:linear-gradient(100deg,var(--surface-2) 30%,var(--surface) 50%,var(--surface-2) 70%);background-size:220% 100%;animation:ordsk 1.1s linear infinite}
+@keyframes ordsk{from{background-position:120% 0}to{background-position:-120% 0}}
 </style>
 </head>
 <body>
@@ -465,7 +473,7 @@ textarea{resize:vertical;min-height:60px}
 <div id="bar">
   <div class="wrap">
     <button class="btn" id="open" disabled>اختر مواد لتبدأ الطلبية</button>
-    <button class="btn ghost" id="myOrdersBar" type="button" style="margin-top:7px">طلباتي السابقة</button>
+    <button class="ord-btn" id="myOrdersBar" type="button"><span class="ord-btn-ic">🧾</span><span>طلباتي السابقة</span><span class="ord-badge" hidden></span></button>
   </div>
 </div>
 
@@ -486,7 +494,7 @@ textarea{resize:vertical;min-height:60px}
     <textarea id="gnote" placeholder="مثال: التوصيل صباحاً / الدفع نقداً"></textarea>
     <div style="height:14px"></div>
     <button class="btn" id="send" type="button">إرسال الطلبية عبر واتساب</button>
-    <button class="btn ghost" id="myBackupOrders" type="button">طلباتي السابقة / تعديل طلبية</button>
+    <button class="ord-btn" id="myBackupOrders" type="button"><span class="ord-btn-ic">🧾</span><span>طلباتي السابقة / تعديل طلبية</span><span class="ord-badge" hidden></span></button>
     <button class="btn ghost" id="copy" type="button">نسخ نص الطلبية</button>
     <button class="btn ghost" id="close" type="button">رجوع ومتابعة التسوق</button>
   </div>
@@ -883,20 +891,43 @@ function ordCard(o){
    +(done?'<div class="ord-lock">🔒 الطلب معتمد ولا يمكن تعديله</div>':'<button class="ord-edit backup-edit" data-id="'+esc(o.id)+'">✏️ تعديل الطلبية</button>')
    +'</article>';
 }
+const ORD_CK="anwar_ord_cache_v1";
+function ordCacheGet(){try{const c=JSON.parse(localStorage.getItem(ORD_CK)||"null");return c&&c.u===(LG.u||"")&&Array.isArray(c.o)?c:null}catch(e){return null}}
+function ordBadge(n){document.querySelectorAll(".ord-badge").forEach(b=>{b.hidden=!n;b.textContent=n||""})}
+async function ordFetch(){
+  const r=await backupJsonp({t:"backup_orders",token:LG.token});if(!r.ok)throw new Error(r.err||"تعذّر تحميل الطلبات");
+  const o=r.orders||[];try{localStorage.setItem(ORD_CK,JSON.stringify({u:LG.u||"",t:Date.now(),o}))}catch(e){}
+  ordBadge(o.length);return o;
+}
+function ordBox(){
+  let box=document.getElementById("backupOrdersModal");if(box)return box;
+  box=document.createElement("div");box.id="backupOrdersModal";box.className="modal";
+  box.innerHTML='<div class="panel ordp"><div class="ordp-head"><div><h2>طلباتي</h2><p id="ordCount"></p></div><button class="ordp-x" id="backupOrdersClose" aria-label="إغلاق">✕</button></div><div class="ordp-tabs" id="ordTabs" hidden><button class="on" data-f="all">الكل</button><button data-f="wait">بانتظار الاعتماد</button><button data-f="done">معتمدة</button></div><div id="backupOrdersList"></div></div>';
+  document.body.appendChild(box);box.querySelector("#backupOrdersClose").onclick=()=>box.classList.remove("open");box.addEventListener("click",e=>{if(e.target===box)box.classList.remove("open")});
+  return box;
+}
+function ordPaint(box,orders,refreshing){
+  const list=box.querySelector("#backupOrdersList"),tabs=box.querySelector("#ordTabs");
+  box.querySelector("#ordCount").textContent=(orders.length?orders.length+" طلب":"")+(refreshing?(orders.length?" • ":"")+"جارٍ التحديث...":"");
+  list.innerHTML=orders.length?orders.map(ordCard).join(""):'<div class="ord-empty"><div>🧾</div><b>لا توجد طلبات بعد</b><span>طلباتك المرسلة ستظهر هنا</span></div>';
+  tabs.hidden=!orders.length;
+  tabs.querySelectorAll("button").forEach(t=>{t.classList.toggle("on",t.dataset.f==="all");t.onclick=()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===t));list.querySelectorAll(".ord").forEach(c=>{c.hidden=t.dataset.f!=="all"&&c.dataset.st!==t.dataset.f})}});
+  list.querySelectorAll(".backup-edit").forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.id);if(!o||!Array.isArray(o.cart))return toast("تعذّر قراءة تفاصيل الطلب");S.cart=o.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}));save();editingBackupOrder=o.id;bar();repaintAll();box.classList.remove("open");toast("عدّل الأصناف ثم اضغط حفظ التعديل")});
+}
 async function showBackupOrders(){
   if(!LG.token){toast("سجّل الدخول أولاً");return}
-  try{
-    const r=await backupJsonp({t:"backup_orders",token:LG.token});if(!r.ok)throw new Error(r.err||"تعذّر تحميل الطلبات");
-    let box=document.getElementById("backupOrdersModal");if(!box){box=document.createElement("div");box.id="backupOrdersModal";box.className="modal";box.innerHTML='<div class="panel ordp"><div class="ordp-head"><div><h2>طلباتي</h2><p id="ordCount"></p></div><button class="ordp-x" id="backupOrdersClose" aria-label="إغلاق">✕</button></div><div class="ordp-tabs" id="ordTabs"><button class="on" data-f="all">الكل</button><button data-f="wait">بانتظار الاعتماد</button><button data-f="done">معتمدة</button></div><div id="backupOrdersList"></div></div>';document.body.appendChild(box);box.querySelector("#backupOrdersClose").onclick=()=>box.classList.remove("open");box.addEventListener("click",e=>{if(e.target===box)box.classList.remove("open")})}
-    const list=box.querySelector("#backupOrdersList"),orders=r.orders||[];
-    box.querySelector("#ordCount").textContent=orders.length?orders.length+" طلب":"";
-    list.innerHTML=orders.length?orders.map(ordCard).join(""):'<div class="ord-empty"><div>🧾</div><b>لا توجد طلبات بعد</b><span>طلباتك المرسلة ستظهر هنا</span></div>';
-    const tabs=box.querySelector("#ordTabs");tabs.hidden=!orders.length;
-    tabs.querySelectorAll("button").forEach(t=>{t.classList.toggle("on",t.dataset.f==="all");t.onclick=()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===t));list.querySelectorAll(".ord").forEach(c=>{c.hidden=t.dataset.f!=="all"&&c.dataset.st!==t.dataset.f})}});
-    list.querySelectorAll(".backup-edit").forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.id);if(!o||!Array.isArray(o.cart))return toast("تعذّر قراءة تفاصيل الطلب");S.cart=o.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}));save();editingBackupOrder=o.id;bar();repaintAll();box.classList.remove("open");toast("عدّل الأصناف ثم اضغط حفظ التعديل")});
-    box.classList.add("open");
-  }catch(e){toast(e.message||"تعذّر تحميل الطلبات")}
+  const box=ordBox(),list=box.querySelector("#backupOrdersList");
+  box.classList.add("open");
+  const c=ordCacheGet();
+  if(c)ordPaint(box,c.o,true);
+  else{box.querySelector("#ordCount").textContent="جارٍ التحميل...";box.querySelector("#ordTabs").hidden=true;list.innerHTML='<div class="ord sk"></div><div class="ord sk"></div><div class="ord sk"></div>'}
+  try{ordPaint(box,await ordFetch(),false)}
+  catch(e){
+    if(c){box.querySelector("#ordCount").textContent=c.o.length+" طلب";toast("تعذّر التحديث، معروضة آخر نسخة محفوظة")}
+    else{box.querySelector("#ordCount").textContent="";list.innerHTML='<div class="ord-empty"><div>📡</div><b>تعذّر تحميل الطلبات</b><span>'+esc(e.message||"")+'</span><button class="ord-edit" id="ordRetry" style="margin-top:10px;padding:10px 22px">إعادة المحاولة</button></div>';list.querySelector("#ordRetry").onclick=showBackupOrders}
+  }
 }
+setTimeout(()=>{try{const c=ordCacheGet();if(c)ordBadge(c.o.length);if(LG.token)ordFetch().catch(()=>{})}catch(e){}},1500);
 
 $("#myBackupOrders").onclick=showBackupOrders;
 $("#myOrdersBar").onclick=showBackupOrders;
@@ -905,16 +936,17 @@ $("#send").onclick=async()=>{
   if(!check())return;
   ls.s("shop",clean($("#shop").value));ls.s("phone",clean($("#phone").value));
   const m=message();
-  $("#sheet").classList.remove("open");$("#waNum").textContent="+"+WA;
+  $("#waNum").textContent="+"+WA;
   const f=buildOrderFile();
   const hook=LG_URL;
   if(!hook){toast("لم يتم نشر السكربت الاحتياطي بعد؛ لم تُرسل الطلبية");return}
   if(!LG.token){toast("انتهت جلسة الدخول، سجّل الدخول من جديد");return}
-  const btn=$("#send");btn.disabled=true;btn.textContent=editingBackupOrder?"جارٍ حفظ التعديل...":"جارٍ حفظ الطلبية...";
+  const btn=$("#send");btn.disabled=true;btn.textContent=editingBackupOrder?"⏳ جارٍ حفظ التعديل... لا تغلق الصفحة":"⏳ جارٍ حفظ الطلبية... لا تغلق الصفحة";
   try{
     const orderId=await backupSaveCurrent(m);
     editingBackupOrder="";$("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
-    $("#done").classList.add("open");
+    $("#sheet").classList.remove("open");$("#done").classList.add("open");
+    try{localStorage.removeItem(ORD_CK)}catch(e){}setTimeout(()=>{if(LG.token)ordFetch().catch(()=>{})},4000);
     const lf=window.lastOrderFile||"",okF=/^https?:/.test(lf);
     toast("تم حفظ الطلبية رقم "+orderId+(okF?" ✓ وانحفظ الملف على الدرايف":(lf?"\n"+lf:"\n⚠️ لم يُحفظ ملف الدرايف (سكربت قديم؟ اعمل New version)")));
     setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},okF?350:3500);
