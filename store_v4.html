@@ -836,7 +836,7 @@ async function backupWaitSaved(key){
   let lastError=null;
   // تحقق متدرج لمدة تقارب دقيقتين، مع إعادة المحاولة عند أخطاء الشبكة.
   for(let i=0;i<18;i++){
-    try{const r=await backupJsonp({t:"backup_order_status",token:LG.token,key});if(r&&r.saved&&r.id)return r.id;if(r&&r.ok===false&&r.err)lastError=new Error(r.err)}
+    try{const r=await backupJsonp({t:"backup_order_status",token:LG.token,key});if(r&&r.saved&&r.id){window.lastOrderFile=r.link||"";return r.id}if(r&&r.ok===false&&r.err)lastError=new Error(r.err)}
     catch(e){lastError=e}
     await backupSleep(Math.min(1200+i*350,5000));
   }
@@ -915,8 +915,9 @@ $("#send").onclick=async()=>{
     const orderId=await backupSaveCurrent(m);
     editingBackupOrder="";$("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
     $("#done").classList.add("open");
-    toast("تم حفظ الطلبية رقم "+orderId);
-    setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},350);
+    const lf=window.lastOrderFile||"",okF=/^https?:/.test(lf);
+    toast("تم حفظ الطلبية رقم "+orderId+(okF?" ✓ وانحفظ الملف على الدرايف":(lf?"\n"+lf:"\n⚠️ لم يُحفظ ملف الدرايف (سكربت قديم؟ اعمل New version)")));
+    setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},okF?350:3500);
   }catch(e){$("#sheet").classList.add("open");toast(e.message||"فشل حفظ الطلبية؛ لم نفتح واتساب")}
   finally{btn.disabled=false;btn.textContent="إرسال الطلبية عبر واتساب"}
 };
