@@ -301,6 +301,39 @@ textarea{resize:vertical;min-height:60px}
 #lg input{width:100%;font:inherit;padding:13px 14px;border:1.5px solid var(--line,#dde5e0);border-radius:13px;background:transparent;color:inherit;margin-bottom:10px;text-align:center}
 #lg .nt{font-size:12.5px;line-height:1.6;color:var(--mut,#66786c);margin:-4px 0 10px}
 #lg #lgErr,#lg #rgErr{min-height:20px;color:#d33b3b;font-size:13.5px;margin-bottom:8px}
+
+/* ===== طلباتي ===== */
+.ordp{padding:0!important;overflow:hidden;display:flex;flex-direction:column}
+.ordp-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 10px}
+.ordp-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.2px}
+.ordp-head p{margin:2px 0 0;font-size:12.5px;color:var(--mute);font-weight:600}
+.ordp-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink-2);font-size:15px;cursor:pointer;display:grid;place-items:center}
+.ordp-tabs{display:flex;gap:8px;padding:6px 20px 12px;overflow-x:auto}
+.ordp-tabs button{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;transition:all .15s}
+.ordp-tabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#backupOrdersList{overflow:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:start;max-height:68vh}
+.ord{position:relative;background:var(--surface-2);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px 14px 14px;border-inline-start:5px solid var(--gold);display:grid;gap:12px}
+.ord.ok{border-inline-start-color:var(--acc)}.ord.nt{border-inline-start-color:var(--mute)}
+.ord[hidden]{display:none}
+.ord-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ord-chip{font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.ord.ok .ord-chip{background:var(--acc-soft);color:var(--acc)}
+.ord.nt .ord-chip{background:var(--surface);color:var(--mute)}
+.ord-id{font-size:12px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.ord-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+.ord-meta small{display:block;font-size:11.5px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.ord-meta b{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.ord-det summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--acc);list-style:none;padding:2px 0}
+.ord-det summary::-webkit-details-marker{display:none}
+.ord-det summary::after{content:" ▾"}.ord-det[open] summary::after{content:" ▴"}
+.ord-det ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:170px;overflow:auto}
+.ord-det li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 11px;border-radius:10px;background:var(--surface)}
+.ord-det li b{color:var(--acc);font-weight:800;flex:none}
+.ord-edit{font:inherit;font-weight:800;font-size:14px;padding:11px;border-radius:13px;border:1.5px solid var(--line-2);background:var(--acc-soft);color:var(--acc);cursor:pointer;transition:transform .12s}
+.ord-edit:active{transform:scale(.98)}
+.ord-lock{font-size:12.5px;color:var(--mute);font-weight:600}
+.ord-empty{display:grid;justify-items:center;gap:6px;padding:46px 10px;text-align:center;color:var(--mute)}
+.ord-empty div{font-size:42px}.ord-empty b{color:var(--ink);font-size:16px}.ord-empty span{font-size:13px}
 </style>
 </head>
 <body>
@@ -765,37 +798,102 @@ function buildOrderFile(){
   try{return new File([encA("V=2.0\n"+L.join("\n")+"\n")],"order.txt",{type:"text/plain"})}catch(e){return null}
 }
 let editingBackupOrder="";
+const BACKUP_PENDING_KEY="anwar_backup_pending_order_v2";
+const backupSleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function backupApiPost(payload){
-  if(!LG.token) return Promise.reject(new Error("سجّل الدخول من جديد"));
+  if(!LG.token) return Promise.reject(new Error("انتهت جلسة الدخول؛ سجّل الدخول من جديد"));
   if(!LG_URL) return Promise.reject(new Error("لم يتم نشر رابط السكربت الاحتياطي بعد"));
-  return fetch(LG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  // Apps Script ContentService لا يتيح قراءة استجابة POST عبر CORS؛ نرسل طلباً بسيطاً ثم نتحقق من الحفظ عبر JSONP.
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  return fetch(LG_URL,{method:"POST",mode:"no-cors",signal:controller.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).finally(()=>clearTimeout(timer));
+}
+function backupFormPost(payload){
+  // خطة بديلة: إرسال عبر نموذج داخل iframe (لا يتأثر بحجب fetch/CORS)
+  return new Promise(resolve=>{
+    const name="atf"+Date.now(),ifr=document.createElement("iframe"),fm=document.createElement("form"),inp=document.createElement("input");
+    ifr.name=name;ifr.style.display="none";fm.style.display="none";fm.method="POST";fm.action=LG_URL;fm.target=name;
+    inp.type="hidden";inp.name="payload";inp.value=JSON.stringify(payload);fm.appendChild(inp);
+    document.body.appendChild(ifr);document.body.appendChild(fm);fm.submit();
+    setTimeout(()=>{try{fm.remove();ifr.remove()}catch(e){}resolve()},6000);
+  });
+}
+function fileToB64(f){
+  return new Promise(res=>{if(!f)return res("");const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>res("");r.readAsDataURL(f)});
 }
 function backupJsonp(params){
   return new Promise((resolve,reject)=>{
-    const cb="ataCb"+Date.now()+Math.floor(Math.random()*10000),sc=document.createElement("script"),tm=setTimeout(()=>{cleanup();reject(new Error("انتهت مهلة الاتصال"))},15000);
-    function cleanup(){clearTimeout(tm);delete window[cb];sc.remove()}
-    window[cb]=v=>{cleanup();resolve(v)};params.callback=cb;
-    sc.src=LG_URL+"?"+new URLSearchParams(params).toString();sc.onerror=()=>{cleanup();reject(new Error("تعذّر الاتصال"))};document.head.appendChild(sc);
+    const cb="ataCb"+Date.now()+Math.floor(Math.random()*1000000),sc=document.createElement("script");
+    let settled=false;
+    const cleanup=()=>{clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}sc.onerror=null;sc.remove()};
+    const tm=setTimeout(()=>{if(settled)return;settled=true;cleanup();reject(new Error("تأخر رد Google؛ سنعيد التحقق تلقائياً"))},12000);
+    window[cb]=v=>{if(settled)return;settled=true;cleanup();resolve(v)};
+    params.callback=cb;params._ts=Date.now()+Math.floor(Math.random()*1000000);
+    sc.onerror=()=>{if(settled)return;settled=true;cleanup();reject(new Error("تعذّر الوصول إلى Google Apps Script"))};
+    sc.src=LG_URL+"?"+new URLSearchParams(params).toString();document.head.appendChild(sc);
   });
 }
 async function backupWaitSaved(key){
-  for(let i=0;i<8;i++){const r=await backupJsonp({t:"backup_order_status",token:LG.token,key});if(r&&r.saved)return r.id;await new Promise(ok=>setTimeout(ok,900));}
-  throw new Error("لم يصل تأكيد الحفظ بعد. احتفظ بطلبك ولا تعاود إرساله الآن؛ يمكنك المحاولة من طلباتي.");
+  let lastError=null;
+  // تحقق متدرج لمدة تقارب دقيقتين، مع إعادة المحاولة عند أخطاء الشبكة.
+  for(let i=0;i<18;i++){
+    try{const r=await backupJsonp({t:"backup_order_status",token:LG.token,key});if(r&&r.saved&&r.id){window.lastOrderFile=r.link||"";return r.id}if(r&&r.ok===false&&r.err)lastError=new Error(r.err)}
+    catch(e){lastError=e}
+    await backupSleep(Math.min(1200+i*350,5000));
+  }
+  throw new Error("لم يصل تأكيد الحفظ من Google بعد. لم نعتبر الطلب فاشلاً ولم ننشئ رقماً جديداً؛ اضغط إعادة المحاولة بنفس الطلب بعد قليل. "+(lastError?lastError.message:""));
 }
+function backupLoadPending(){try{return JSON.parse(localStorage.getItem(BACKUP_PENDING_KEY)||"null")}catch(e){return null}}
+function backupSavePending(v){try{localStorage.setItem(BACKUP_PENDING_KEY,JSON.stringify(v));return true}catch(e){return false}}
 async function backupSaveCurrent(m){
-  const key="ATKEY-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-  const payload={t:editingBackupOrder?"backup_order_edit":"backup_order_save",token:LG.token,id:editingBackupOrder, key,shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+(LG.d?" | الموزع: "+LG.d:"")+"\n":"")+m,count:S.cart.length,total:cartTotal(),cart:S.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}))};
-  await backupApiPost(payload);
-  return await backupWaitSaved(key);
+  const payloadBase={t:editingBackupOrder?"backup_order_edit":"backup_order_save",token:LG.token,id:editingBackupOrder,shop:clean($("#shop").value),phone:clean($("#phone").value),text:(LG.u?"👤 حساب: "+LG.u+(LG.d?" | الموزع: "+LG.d:"")+"\n":"")+m,count:S.cart.length,total:cartTotal(),cart:S.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}))};
+  const signatureData={...payloadBase};delete signatureData.token;
+  const signature=JSON.stringify(signatureData);
+  let pending=backupLoadPending();
+  if(pending&&pending.signature!==signature){
+    // طلب سابق عالق: نتحقق من الخادم أولاً بدل الحجب الدائم
+    let st=null;
+    try{st=await backupJsonp({t:"backup_order_status",token:LG.token,key:pending.key})}catch(e){}
+    if(st&&st.ok&&st.saved){try{localStorage.removeItem(BACKUP_PENDING_KEY)}catch(e){}pending=null}
+    else if(st&&st.ok&&st.saved===false&&Date.now()-(pending.ts||0)>180000){try{localStorage.removeItem(BACKUP_PENDING_KEY)}catch(e){}pending=null}
+    else throw new Error("يوجد طلب سابق لم نتأكد من وصوله. افتح «طلباتي السابقة» وتحقق منه، أو انتظر دقيقة وأعد المحاولة.");
+  }
+  if(!pending){pending={signature,ts:Date.now(),key:"ATKEY-"+Date.now()+"-"+Math.random().toString(36).slice(2),payload:{...payloadBase,key:""}};pending.payload.key=pending.key;if(!backupSavePending(pending))throw new Error("تعذّر حفظ محاولة الإرسال على هذا الجهاز. تحقق من اتصالك ومساحة المتصفح ثم أعد المحاولة.")}
+  pending.payload.token=LG.token;
+  if(!pending.payload.file){pending.payload.file=await fileToB64(buildOrderFile())}
+  backupSavePending(pending);
+  // 1) fetch  2) نموذج iframe كخطة بديلة. ثم نتحقق دائماً من الحفظ حتى لو فشل الإرسال ظاهرياً.
+  let sent=false;
+  for(let attempt=0;attempt<2&&!sent;attempt++){
+    try{await backupApiPost(pending.payload);sent=true}catch(e){await backupSleep(1000*(attempt+1))}
+  }
+  if(!sent){try{await backupFormPost(pending.payload)}catch(e){}}
+  const id=await backupWaitSaved(pending.key);
+  try{localStorage.removeItem(BACKUP_PENDING_KEY)}catch(e){}
+  return id;
+}
+function ordNum(n){const v=Number(n);return isFinite(v)&&v>0?v.toLocaleString("en-US"):""}
+function ordCard(o){
+  const done=o.status==="تم",st=done?"معتمد":(o.status||"بانتظار الاعتماد"),cls=done?"ok":(o.status&&o.status!=="بانتظار الاعتماد"?"nt":"wt");
+  const lines=(Array.isArray(o.cart)?o.cart:[]).map(x=>{const it=byCode.get(String(x.c));return '<li><span>'+esc(it?it.name:String(x.c))+'</span><b>×'+(Number(x.q)||0)+'</b></li>'}).join("");
+  const tot=ordNum(o.total);
+  return '<article class="ord '+cls+'" data-st="'+(done?"done":"wait")+'">'
+   +'<div class="ord-top"><span class="ord-chip">'+esc(st)+'</span><span class="ord-id" dir="ltr">'+esc(o.id)+'</span></div>'
+   +'<div class="ord-meta"><div><small>التاريخ</small><b>'+esc(String(o.stamp||"").slice(0,16))+'</b></div><div><small>الأصناف</small><b>'+esc(o.count)+'</b></div>'+(tot?'<div><small>الإجمالي</small><b>'+tot+'</b></div>':'')+'</div>'
+   +(lines?'<details class="ord-det"><summary>عرض الأصناف</summary><ul>'+lines+'</ul></details>':'')
+   +(done?'<div class="ord-lock">🔒 الطلب معتمد ولا يمكن تعديله</div>':'<button class="ord-edit backup-edit" data-id="'+esc(o.id)+'">✏️ تعديل الطلبية</button>')
+   +'</article>';
 }
 async function showBackupOrders(){
   if(!LG.token){toast("سجّل الدخول أولاً");return}
   try{
     const r=await backupJsonp({t:"backup_orders",token:LG.token});if(!r.ok)throw new Error(r.err||"تعذّر تحميل الطلبات");
-    let box=document.getElementById("backupOrdersModal");if(!box){box=document.createElement("div");box.id="backupOrdersModal";box.className="modal";box.innerHTML='<div class="panel"><div class="panel-head"><h2>طلباتي</h2><button class="txt-btn" id="backupOrdersClose">إغلاق</button></div><div id="backupOrdersList"></div></div>';document.body.appendChild(box);box.querySelector("#backupOrdersClose").onclick=()=>box.classList.remove("open")}
-    const list=box.querySelector("#backupOrdersList");
-    list.innerHTML=r.orders.length?r.orders.map(o=>'<div class="summary-box" style="margin:10px 0;padding:12px"><b>'+esc(o.id)+'</b><div>'+esc(o.stamp)+' — '+esc(o.status||"بانتظار الاعتماد")+'</div><div>'+esc(o.count)+' صنف</div>'+(o.status==="تم"?'<small>الطلب معتمد ولا يمكن تعديله</small>':'<button class="btn ghost backup-edit" data-id="'+esc(o.id)+'">تعديل الطلبية</button>')+'</div>').join(""):'<p>لا توجد طلبات مسجلة.</p>';
-    list.querySelectorAll(".backup-edit").forEach(b=>b.onclick=()=>{const o=r.orders.find(x=>x.id===b.dataset.id);if(!o||!Array.isArray(o.cart))return toast("تعذّر قراءة تفاصيل الطلب");S.cart=o.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}));save();editingBackupOrder=o.id;bar();repaintAll();box.classList.remove("open");toast("عدّل الأصناف ثم اضغط حفظ التعديل")});
+    let box=document.getElementById("backupOrdersModal");if(!box){box=document.createElement("div");box.id="backupOrdersModal";box.className="modal";box.innerHTML='<div class="panel ordp"><div class="ordp-head"><div><h2>طلباتي</h2><p id="ordCount"></p></div><button class="ordp-x" id="backupOrdersClose" aria-label="إغلاق">✕</button></div><div class="ordp-tabs" id="ordTabs"><button class="on" data-f="all">الكل</button><button data-f="wait">بانتظار الاعتماد</button><button data-f="done">معتمدة</button></div><div id="backupOrdersList"></div></div>';document.body.appendChild(box);box.querySelector("#backupOrdersClose").onclick=()=>box.classList.remove("open");box.addEventListener("click",e=>{if(e.target===box)box.classList.remove("open")})}
+    const list=box.querySelector("#backupOrdersList"),orders=r.orders||[];
+    box.querySelector("#ordCount").textContent=orders.length?orders.length+" طلب":"";
+    list.innerHTML=orders.length?orders.map(ordCard).join(""):'<div class="ord-empty"><div>🧾</div><b>لا توجد طلبات بعد</b><span>طلباتك المرسلة ستظهر هنا</span></div>';
+    const tabs=box.querySelector("#ordTabs");tabs.hidden=!orders.length;
+    tabs.querySelectorAll("button").forEach(t=>{t.classList.toggle("on",t.dataset.f==="all");t.onclick=()=>{tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===t));list.querySelectorAll(".ord").forEach(c=>{c.hidden=t.dataset.f!=="all"&&c.dataset.st!==t.dataset.f})}});
+    list.querySelectorAll(".backup-edit").forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.id);if(!o||!Array.isArray(o.cart))return toast("تعذّر قراءة تفاصيل الطلب");S.cart=o.cart.map(x=>({c:String(x.c),q:Number(x.q)||0}));save();editingBackupOrder=o.id;bar();repaintAll();box.classList.remove("open");toast("عدّل الأصناف ثم اضغط حفظ التعديل")});
     box.classList.add("open");
   }catch(e){toast(e.message||"تعذّر تحميل الطلبات")}
 }
@@ -817,8 +915,9 @@ $("#send").onclick=async()=>{
     const orderId=await backupSaveCurrent(m);
     editingBackupOrder="";$("#dFile").hidden=!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
     $("#done").classList.add("open");
-    toast("تم حفظ الطلبية رقم "+orderId);
-    setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},350);
+    const lf=window.lastOrderFile||"",okF=/^https?:/.test(lf);
+    toast("تم حفظ الطلبية رقم "+orderId+(okF?" ✓ وانحفظ الملف على الدرايف":(lf?"\n"+lf:"\n⚠️ لم يُحفظ ملف الدرايف (سكربت قديم؟ اعمل New version)")));
+    setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},okF?350:3500);
   }catch(e){$("#sheet").classList.add("open");toast(e.message||"فشل حفظ الطلبية؛ لم نفتح واتساب")}
   finally{btn.disabled=false;btn.textContent="إرسال الطلبية عبر واتساب"}
 };
