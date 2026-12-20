@@ -1077,4 +1077,24 @@ document.querySelectorAll("[data-eye]").forEach(b=>{
 editBar();if(S.edit)$("#gnote").value=S.eg||"";
 (()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch("items.json?"+Date.now(),{signal:ac.signal}).finally(()=>clearTimeout(tm))})().then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init();try{localStorage.setItem("lastD",JSON.stringify(j))}catch(e){}}}).catch(()=>{}).then(()=>{gate()});
 </script>
+<script>
+/* إغلاق الكيبورد تلقائياً: لمس خارج الحقول، تمرير القائمة، أو Enter/بحث */
+(function(){
+  var FIELD="input,textarea,select,label,[contenteditable='true']";
+  function typing(){var a=document.activeElement;return a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|range|file)$/i.test(a.type)))?a:null}
+  function hide(){var a=typing();if(a)a.blur()}
+  document.addEventListener("click",function(e){if(typing()&&!(e.target.closest&&e.target.closest(FIELD)))hide()},true);
+  var y0=null;
+  document.addEventListener("touchstart",function(e){y0=e.touches&&e.touches[0]?e.touches[0].clientY:null},{passive:true,capture:true});
+  document.addEventListener("touchmove",function(e){
+    if(y0===null||!typing())return;var t=e.touches&&e.touches[0];
+    if(t&&Math.abs(t.clientY-y0)>14){y0=null;hide()}
+  },{passive:true,capture:true});
+  var q=document.getElementById("q");
+  if(q){
+    q.addEventListener("keydown",function(e){if(e.key==="Enter"||e.keyCode===13)setTimeout(hide,0)});
+    q.addEventListener("search",hide);
+  }
+})();
+</script>
 </body></html>
