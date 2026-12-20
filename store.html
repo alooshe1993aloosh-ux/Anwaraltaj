@@ -822,7 +822,7 @@ function track(){
     if(location.search.includes("me=0"))ls.s("noTrack","");
     if(ls.g("noTrack"))return;
     if(sessionStorage.getItem("v1"))return;
-    const hook=(((D.settings||{})["رابط استلام الطلبات"]||"").trim())||LG_URL;
+    const hook=LG_URL;
     if(!/^https:\/\//.test(hook))return;
     sessionStorage.setItem("v1","1");
     let id=ls.g("vid");if(!id){id=Math.random().toString(36).slice(2,10);ls.s("vid",id)}
@@ -901,7 +901,7 @@ $("#rgGo").onclick=async()=>{
   $("#rgGo").disabled=false;
 };
 /* ===== إرسال الطلبية: ما يفتح الواتس إلا بعد ما ينحفظ الملف ===== */
-const hookUrl=()=>(((D.settings||{})["رابط استلام الطلبات"]||"").trim())||LG_URL;
+const hookUrl=()=>LG_URL;
 async function api(body,ms,url){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||20000);
   try{
