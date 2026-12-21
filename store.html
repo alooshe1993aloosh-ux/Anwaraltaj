@@ -309,6 +309,26 @@ textarea{resize:vertical;min-height:60px}
 #busySpin{width:38px;height:38px;margin:4px auto 0;border-radius:50%;border:4px solid var(--acc-soft);border-top-color:var(--acc);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #busy .btn{margin-top:8px}
+#themeBtn{display:none}
+.nm{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);max-width:170px;cursor:pointer}
+.nm i{font-style:normal}.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2,rgba(255,255,255,.5));margin-bottom:12px}
+.pf-av{width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex:none}
+.pf-card b{display:block;font-size:16px}.pf-card small{color:var(--mute);font-size:13px}
+.pf-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font:inherit;font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:8px;cursor:pointer}
+.pf-row span:last-child{color:var(--mute);font-weight:600;font-size:13px}
+.pf-out{color:#b3261e;border-color:rgba(179,38,30,.35)}
+.pf-ver{text-align:center;color:var(--mute);font-size:12px;margin-top:10px}
+.pf-sec{font-size:12.5px;color:var(--mute);font-weight:800;margin:14px 4px 6px}
+#prof .pw input{margin:0;padding-inline:46px}
+#pfErr{color:#b3261e;font-size:13.5px;font-weight:700;min-height:20px;margin-top:8px}
+#wabar{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--acc);box-shadow:var(--shadow-lg);font-size:13.5px;font-weight:700}
+#wabar.show{display:flex}#wabar span{flex:1}
+#wabar button{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--acc);color:var(--acc-ink)}
+#wabar #waX{background:none;color:var(--mute);padding:6px}
+.ord-w{margin-top:8px}.ord-w .btn{margin:0;padding:10px;font-size:14px}
+#busy p{white-space:pre-line}
+#busy .btn.lnk{background:none;border:0;box-shadow:none;color:var(--mute);font-size:13px;font-weight:600;text-decoration:underline;padding:8px;margin-top:4px}
 #editBar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1.5px solid var(--gold);border-radius:13px;padding:7px 12px;margin-bottom:8px;font-size:13.5px;font-weight:700}
 #editBar button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:9px;padding:6px 10px;background:var(--danger-soft);color:var(--danger);cursor:pointer}
 .ord{border:1px solid var(--line-2);border-radius:15px;padding:12px;margin-bottom:10px;background:var(--surface)}
@@ -429,6 +449,7 @@ textarea{resize:vertical;min-height:60px}
         <div class="sub"><span class="badge-dot"></span><span>جملة المواد الغذائية والمنظفات</span></div>
       </div>
       <div class="actions">
+        <button class="icon-btn" id="profBtn" type="button" aria-label="حسابي" hidden>👤</button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">🌓</button>
       </div>
     </div>
@@ -453,7 +474,7 @@ textarea{resize:vertical;min-height:60px}
 </div>
 
 <main class="wrap">
-  <div class="meta-bar"><span id="countLbl"></span></div>
+  <div class="meta-bar"><span id="countLbl"></span><button class="nm" id="nameChip" type="button" hidden><i>👤</i><span id="nameTxt"></span></button></div>
   <div id="againWrap"></div>
   <div class="grid" id="list"></div>
   <div id="sentinel" hidden><button class="btn ghost" id="moreBtn" type="button">عرض المزيد</button></div>
@@ -509,6 +530,36 @@ textarea{resize:vertical;min-height:60px}
 <div id="lg"><div class="bx"><h2>مؤسسة أنوار التاج</h2><p id="lgMsg">جارٍ التحميل...</p>
 <div id="lgForm" hidden><input id="lgU" autocomplete="username" placeholder="اسم المستخدم"><div class="pw"><input id="lgP" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button type="button" data-eye aria-label="إظهار كلمة السر"></button></div><div id="lgErr"></div><button class="btn" id="lgGo" type="button">دخول</button><button class="btn ghost" id="lgNew" type="button">ما عندي حساب، أطلب حساباً</button></div>
 <div id="rgForm" hidden><input id="rgShop" placeholder="اسم المحل"><input id="rgPhone" inputmode="tel" placeholder="رقم الهاتف"><input id="rgU" autocomplete="off" placeholder="اسم المستخدم الذي تريده"><div class="nt">اسم المستخدم بالعربي أو الإنجليزي وأرقام فقط، بدون فراغ وبدون رموز مثل - _ .</div><div class="pw"><input id="rgP" type="password" autocomplete="new-password" placeholder="كلمة المرور التي تريدها"><button type="button" data-eye aria-label="إظهار كلمة السر"></button></div><div id="rgErr"></div><button class="btn" id="rgGo" type="button">إرسال الطلب</button><button class="btn ghost" id="rgBack" type="button">رجوع</button></div></div></div>
+<div class="modal" id="prof">
+  <div class="panel">
+    <div class="sheet-handle"></div>
+    <div id="pfMain">
+      <div class="panel-head"><h2>حسابي</h2><button class="txt-btn" id="pfClose" type="button">إغلاق</button></div>
+      <div class="pf-card"><div class="pf-av" id="pfAv"></div><div><b id="pfShop"></b><small id="pfSub"></small></div></div>
+      <button class="pf-row" data-pa="mine" type="button"><span>📋 طلباتي / السابقة</span><span>›</span></button>
+      <button class="pf-row" data-pa="fav" type="button"><span>⭐ مفضلتي</span><span id="pfFavN">›</span></button>
+      <div class="pf-sec">الحساب</div>
+      <button class="pf-row" data-pa="pw" type="button"><span>🔑 تغيير كلمة السر</span><span>›</span></button>
+      <button class="pf-row" data-pa="req" type="button"><span>✏️ طلب تعديل اسم المحل أو الرقم</span><span>›</span></button>
+      <button class="pf-row" data-pa="wa" type="button"><span>💬 تواصل معنا</span><span>واتساب ›</span></button>
+      <button class="pf-row" data-pa="theme" type="button"><span>🌓 المظهر (فاتح / داكن)</span><span>›</span></button>
+      <button class="pf-row pf-out" data-pa="out" type="button"><span>🚪 تسجيل الخروج / تبديل الحساب</span><span></span></button>
+      <div class="pf-ver" id="pfVer"></div>
+    </div>
+    <div id="pfPw" hidden>
+      <div class="panel-head"><h2>🔑 تغيير كلمة السر</h2><button class="txt-btn" id="pfBack" type="button">رجوع</button></div>
+      <label>كلمة السر الحالية</label>
+      <div class="pw"><input id="pwOld" type="password" autocomplete="current-password"><button type="button" data-eye aria-label="إظهار"></button></div>
+      <label>كلمة السر الجديدة <small style="color:var(--mute);font-weight:600">(4 أحرف على الأقل)</small></label>
+      <div class="pw"><input id="pwNew" type="password" autocomplete="new-password"><button type="button" data-eye aria-label="إظهار"></button></div>
+      <label>أعد كتابة الجديدة</label>
+      <div class="pw"><input id="pwNew2" type="password" autocomplete="new-password"><button type="button" data-eye aria-label="إظهار"></button></div>
+      <div id="pfErr"></div>
+      <button class="btn" id="pwSave" type="button" style="margin-top:10px">حفظ كلمة السر الجديدة</button>
+    </div>
+  </div>
+</div>
+<div id="wabar"><span id="waTxt"></span><button id="waAgain" type="button">افتح الواتساب</button><button id="waX" type="button" aria-label="إغلاق">✕</button></div>
 <div class="modal" id="mine">
   <div class="panel">
     <div class="sheet-handle"></div>
@@ -849,8 +900,8 @@ $("#dFile").onclick=()=>{
 };
 $("#copy").onclick=()=>{if(check())copyText(message())};
 $("#dCopy").onclick=()=>copyText(LASTMSG||message());
-$("#dBack").onclick=()=>{$("#done").classList.remove("open");$("#sheet").classList.add("open")};
-$("#dNew").onclick=()=>{ls.s("ata_cid","");S.cart=[];S.n={};save();$("#gnote").value="";$("#done").classList.remove("open");bar();repaintAll();if(view==="sel")render()};
+$("#dBack").onclick=()=>{WAOUT=null;ls.s("ata_pend","");$("#done").classList.remove("open");$("#sheet").classList.add("open")};
+$("#dNew").onclick=()=>{WAOUT=null;ls.s("ata_pend","");ls.s("ata_cid","");S.cart=[];S.n={};save();$("#gnote").value="";$("#done").classList.remove("open");bar();repaintAll();if(view==="sel")render()};
 
 /* ===== المظهر والشريط ===== */
 (function(){const t=ls.g("theme");if(t)document.documentElement.dataset.theme=t})();
@@ -902,10 +953,10 @@ function lgDone(r,u,p){
   if(r.shop){ls.s("shop",r.shop);$("#shop").value=r.shop;$("#shop").readOnly=true}
   if(r.phone){ls.s("phone",r.phone);$("#phone").value=r.phone}
   $("#lg").style.display="none";
-  $("#mineBtn").hidden=false;prevInit();favInit(r);
+  $("#mineBtn").hidden=false;$("#profBtn").hidden=false;nameInit();prevInit();favInit(r);
   if(!LG.in){LG.in=1;ev("in","");track();setTimeout(mineBoot,2500)}
 }
-function forceLogin(msg){ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#lg").style.display="";lgAsk(msg)}
+function forceLogin(msg){ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#profBtn").hidden=true;$("#nameChip").hidden=true;$("#lg").style.display="";lgAsk(msg)}
 function lgAsk(msg){$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب";$("#lgForm").hidden=false;$("#lgErr").textContent=msg||""}
 async function gate(){
   if(!lgOn()){$("#lg").style.display="none";track();return}
@@ -992,13 +1043,70 @@ function showDone(m,saved){
   $("#doneTxt").innerHTML=saved?"✅ <b>"+(saved.edit?"انحفظ التعديل":"انحفظت طلبيتك")+(saved.num?" برقم "+esc(saved.num):"")+"</b>. انفتح واتساب، اضغط <b>إرسال</b> داخل المحادثة.":"⚠️ الطلبية <b>ما انحفظت بالنظام</b>. لازم تضغط <b>إرسال</b> داخل محادثة واتساب حتى توصلنا.";
   LASTMSG=m;$("#dMine").hidden=!saved;
   $("#done").classList.add("open");
+  WAOUT=saved?{t:Date.now(),num:saved.num||"",left:false}:null;
+  try{ls.s("ata_pend",saved?(saved.num||"1"):"")}catch(e){}
   setTimeout(()=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)},80);
 }
-let LASTMSG="",SENDING=false;
-async function sendOrder(){
+let LASTMSG="",SENDING=false,WAOUT=null;
+/* طلب معلّق (لسا ما انعلّم تم): نسأل الزبون إذا بده يضيف عليه بدل طلب جديد */
+async function pendingCheck(){
+  if(!LG.u)return null;
+  const c=mineCache();if(!c||!c.some(o=>o.edit))return null;
+  busy("⏳ لحظة","عم نتأكد من طلبياتك…");
+  let list=null;
+  try{const r=await api({t:"mine",u:LG.u,p:LG.p},6000);if(r&&r.list){list=r.list;MINE=list;ls.s(mineKey(),JSON.stringify(list));ls.s("ata_mine_t",String(Date.now()));afterMine(list,false)}}catch(e){}
+  unbusy();
+  return list?(list.find(o=>o.edit)||null):null;
+}
+function addToPrev(o){
+  const cur={cart:S.cart.map(l=>({c:l.c,q:l.q})),n:Object.assign({},S.n),g:$("#gnote").value,u:{}};
+  cur.cart.forEach(l=>{const it=byCode.get(l.c);if(it)cur.u[l.c]=curU(it)});
+  startEdit(o);if(S.edit!==o.num)return;
+  const skip=[];
+  cur.cart.forEach(l=>{
+    const it=byCode.get(l.c);if(!it)return;
+    const ex=S.cart.find(x=>x.c===l.c);
+    if(!ex){S.cart.push({c:l.c,q:l.q});S.u[l.c]=cur.u[l.c];if(cur.n[l.c])S.n[l.c]=cur.n[l.c]}
+    else if(curU(it)===cur.u[l.c])ex.q+=l.q;
+    else skip.push(it.name);
+  });
+  if(cur.g&&cur.g!==o.g)$("#gnote").value=[o.g,cur.g].filter(Boolean).join(" - ");
+  save();editBar();bar();repaintAll();openSheet();
+  toast(skip.length?"ما اندمجت (وحدة مختلفة): "+skip.join("، "):"انضافت موادك على الطلبية "+o.num);
+}
+/* التعديل انرفض (الطلبية صارت تم): نبعت الإضافات فقط كطلب جديد */
+function sendAsNew(){
+  const o=(MINE||[]).find(x=>x.num===S.edit)||(mineCache()||[]).find(x=>x.num===S.edit);
+  if(!o){toast("تعذّر تحديد الإضافات");return}
+  const add=[];
+  S.cart.forEach(l=>{
+    const it=byCode.get(l.c);if(!it)return;
+    const u=curU(it),ol=o.items.find(x=>String(x.c)===l.c&&x.u===u);
+    if(!ol)add.push({c:l.c,q:l.q,u,n:S.n[l.c]||""});
+    else if(l.q>ol.q)add.push({c:l.c,q:l.q-ol.q,u,n:S.n[l.c]||""});
+  });
+  if(!add.length){toast("ما في مواد مضافة لإرسالها");return}
+  endEdit(false);
+  add.forEach(a=>{S.cart.push({c:a.c,q:a.q});S.u[a.c]=a.u;if(a.n)S.n[a.c]=a.n});
+  $("#gnote").value="";save();editBar();bar();repaintAll();revRender();
+  sendOrder(true);
+}
+async function sendOrder(skipPend){
   if(SENDING)return;
   if(!WA){toast("تعذّر تحميل رقم الواتساب، حدّث الصفحة وجرّب من جديد");return}
   if(!check())return;
+  if(skipPend!==true&&!S.edit){
+    SENDING=true;let p=null;
+    try{p=await pendingCheck()}catch(e){unbusy()}
+    SENDING=false;
+    if(p){
+      busy("⚠️ لديك طلب معلّق","طلبية رقم "+p.num+" ("+p.items.length+" صنف) لم تُجهَّز بعد.\nهل تريد إضافة مواد على الفاتورة السابقة؟",[
+        ["✏️ نعم، أضيف على الفاتورة السابقة","",()=>{unbusy();addToPrev(p)}],
+        ["رجوع"," ghost",unbusy],
+        ["إرسال كطلب جديد"," lnk",()=>{unbusy();sendOrder(true)}]]);
+      return;
+    }
+  }
   ls.s("shop",clean($("#shop").value));ls.s("phone",clean($("#phone").value));
   const m=message(),edit=S.edit||"",hook=hookUrl();
   $("#sheet").classList.remove("open");$("#dFile").hidden=true;
@@ -1040,14 +1148,14 @@ async function sendOrder(){
     unbusy();forceLogin(r.auth==="off"?"هذا الحساب موقوف":"سجّل دخولك من جديد، طلبيتك محفوظة بالسلة");return;
   }
   if(r&&r.closed){
-    busy("ما عاد فيك تعدّل هالطلبية","المحل بلّش يجهزها. تواصل معنا إذا بدك تغيير.",[["إلغاء التعديل","",()=>{unbusy();endEdit(true)}],back]);return;
+    busy("ما عاد فيك تعدّل هالطلبية","المحل بلّش يجهزها. فيك تبعت المواد اللي أضفتها كطلب جديد.",[["➕ إرسال إضافاتي كطلب جديد","",()=>{unbusy();sendAsNew()}],["إلغاء التعديل"," ghost",()=>{unbusy();endEdit(true)}],back]);return;
   }
   busy("ما قدرنا نحفظ الطلبية","تأكد من الإنترنت. طلبيتك محفوظة بالسلة.",[
     ["إعادة المحاولة","",()=>{unbusy();sendOrder()}],
     ["إرسال عبر واتساب فقط"," ghost",()=>{unbusy();showDone("⚠️ لم تُحفظ بالنظام\n"+withNum(m,edit,edit),null)}],
     back]);
 }
-$("#send").onclick=sendOrder;
+$("#send").onclick=()=>sendOrder();
 
 /* ===== نافذة تأكيد (بديل confirm لأنه ما بيشتغل ببعض التطبيقات) ===== */
 function ask(msg,yes){busy(msg,"",[["نعم","",()=>{unbusy();yes()}],["لا"," ghost",unbusy]])}
@@ -1065,6 +1173,7 @@ function drawMine(list,note){
     <div class="rsub">${esc(o.stamp)} • ${o.items.length} صنف${showPrices()&&o.total?" • "+fmt(o.total)+" ل.س":""}</div>
     ${o.changes?`<div class="ord-ch">${o.changes.indexOf("•")>=0?"عدّلها المحل:\n":""}${esc(o.changes)}</div>`:""}
     <details><summary>عرض المواد</summary><ol>${rows}</ol></details>
+    ${o.status==="جديدة"?`<div class="ord-w"><button type="button" class="btn ghost" data-ow="${k}">📤 إعادة إرسالها بالواتساب</button></div>`:""}
     ${o.edit?`<div class="ord-b"><button type="button" class="btn" data-oe="${k}">✏️ تعديل</button><button type="button" class="btn ghost" data-ox="${k}">إلغاء الطلبية</button></div>`:""}</div>`}).join("");
 }
 let MINE=[],mineSeq=0;
@@ -1089,7 +1198,8 @@ $("#mineBtn").onclick=openMine;
 $("#mineClose").onclick=closeMine;
 $("#mine").addEventListener("click",e=>{
   if(e.target.id==="mine"){closeMine();return}
-  const b=e.target.closest("[data-oe],[data-ox]");if(!b)return;
+  const b=e.target.closest("[data-oe],[data-ox],[data-ow]");if(!b)return;
+  if(b.dataset.ow!==undefined){const o=MINE[+b.dataset.ow];if(o)openWA(orderMsg(o));return}
   if(b.dataset.oe!==undefined){startEdit(MINE[+b.dataset.oe]);return}
   const o=MINE[+b.dataset.ox];
   ask("إلغاء الطلبية "+o.num+"؟",async()=>{
@@ -1138,6 +1248,105 @@ document.querySelectorAll("[data-eye]").forEach(b=>{
   b.onclick=()=>{const i=b.previousElementSibling,s=i.type==="password";i.type=s?"text":"password";b.innerHTML=s?EYE_OFF:EYE_ON};
 });
 editBar();if(S.edit)$("#gnote").value=S.eg||"";
+
+/* ===== الرجوع من الواتساب + الملف الشخصي ===== */
+const VER="3.3";
+const openWA=m=>{location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(m)};
+function orderMsg(o){
+  const shop=ls.g("shop")||"",ph=ls.g("phone")||"";
+  let m=(o.num?"رقم الطلبية: "+o.num+"\n":"")+"طلبية جديدة – "+NAME+"\nالمحل: "+shop+(ph?"\nالموبايل: "+ph:"")+"\n\n",k=0;
+  o.items.forEach(l=>{const it=byCode.get(String(l.c));if(!it)return;m+=(++k)+". "+it.name+" — "+l.q+" "+lbl(it,l.u)+"\n";if(l.n)m+="   ↳ ملاحظة: "+l.n+"\n"});
+  if(o.g)m+="\nملاحظات عامة: "+o.g+"\n";
+  m+="\n#طلب "+o.items.filter(l=>byCode.has(String(l.c))).map(l=>l.c+"*"+l.q+"*"+l.u).join(";");
+  return m;
+}
+let waTm=0;
+function showWabar(num){
+  const t=$("#waTxt");t.textContent="✅ انحفظت طلبيتك"+(num&&num!=="1"?" رقم "+num:"")+". ما أرسلت الرسالة؟";
+  $("#waAgain").hidden=!LASTMSG;$("#wabar").classList.add("show");
+  clearTimeout(waTm);waTm=setTimeout(()=>$("#wabar").classList.remove("show"),25000);
+}
+$("#waAgain").onclick=()=>{if(LASTMSG)openWA(LASTMSG)};
+$("#waX").onclick=()=>{$("#wabar").classList.remove("show")};
+function backFromWA(){
+  const o=WAOUT;if(!o||!$("#done").classList.contains("open"))return;
+  const dt=Date.now()-o.t;
+  if(dt<1500)return;
+  if(!o.left&&dt<4000)return;
+  WAOUT=null;$("#dNew").click();window.scrollTo(0,0);showWabar(o.num);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(WAOUT)WAOUT.left=true}else backFromWA()});
+window.addEventListener("pagehide",()=>{if(WAOUT)WAOUT.left=true});
+window.addEventListener("pageshow",backFromWA);
+window.addEventListener("focus",backFromWA);
+/* التطبيق انقتل أثناء الواتساب: السلة ما لازم تضل لتتكرر */
+setTimeout(()=>{const n=ls.g("ata_pend");if(n&&!S.edit&&S.cart.length&&!$("#done").classList.contains("open")){ls.s("ata_pend","");ls.s("ata_cid","");S.cart=[];S.n={};save();$("#gnote").value="";bar();repaintAll();if(view==="sel")render();showWabar(n)}},1500);
+
+/* اسم المحل بكلمتين */
+const NJOIN=/^(أبو|ابو|أبي|ابي|أم|ام|عبد|بنت|ابن|بن|ال)$/;
+function shortName(n){
+  const w=String(n||"").split(/[\s\-–—]+/).filter(Boolean);if(!w.length)return"";
+  const o=[w[0]];if(w.length>1){o.push(w[1]);if(NJOIN.test(w[1])&&w[2])o.push(w[2])}
+  return o.join(" ");
+}
+function nameInit(){
+  const n=ls.g("shop")||"";$("#nameTxt").textContent=shortName(n);$("#nameChip").hidden=!n;
+}
+function openProf(){
+  const n=ls.g("shop")||"",ph=ls.g("phone")||"";
+  $("#pfAv").textContent=(n.trim()[0]||"👤");$("#pfShop").textContent=n||LG.u;
+  $("#pfSub").textContent=(ph?"📱 "+ph+"  •  ":"")+"المستخدم: "+LG.u;
+  $("#pfFavN").textContent=FAV.size?FAV.size+" مادة ›":"›";$("#pfVer").textContent="نسخة المتجر "+VER;
+  $("#pfMain").hidden=false;$("#pfPw").hidden=true;$("#prof").classList.add("open");
+}
+const closeProf=()=>$("#prof").classList.remove("open");
+$("#profBtn").onclick=openProf;$("#nameChip").onclick=openProf;$("#pfClose").onclick=closeProf;
+$("#prof").addEventListener("click",e=>{
+  if(e.target.id==="prof"){closeProf();return}
+  const b=e.target.closest("[data-pa]");if(!b)return;
+  const a=b.dataset.pa,shop=ls.g("shop")||"";
+  if(a==="mine"){closeProf();openMine()}
+  else if(a==="fav"){
+    const c=document.querySelector('.chips [data-cat="__fav"]');closeProf();
+    if(c){c.click();window.scrollTo(0,0)}else toast("ما عندك مواد مفضلة بعد، اضغط ⭐ على أي مادة");
+  }
+  else if(a==="pw"){$("#pfMain").hidden=true;$("#pfPw").hidden=false;$("#pfErr").textContent="";["#pwOld","#pwNew","#pwNew2"].forEach(i=>{$(i).value="";$(i).type="password"})}
+  else if(a==="req")openWA("طلب تعديل بيانات حساب\nالمحل: "+shop+"\nالمستخدم: "+LG.u+"\nالمطلوب تعديله: ");
+  else if(a==="wa")openWA("مرحباً، أنا "+shop+(LG.u?" (المستخدم: "+LG.u+")":""));
+  else if(a==="theme")$("#themeBtn").click();
+  else if(a==="out"){closeProf();askLogout()}
+});
+$("#pfBack").onclick=()=>{$("#pfPw").hidden=true;$("#pfMain").hidden=false};
+$("#pwSave").onclick=async()=>{
+  const o=$("#pwOld").value,n=$("#pwNew").value,n2=$("#pwNew2").value,er=$("#pfErr");
+  if(!o){er.textContent="اكتب كلمة السر الحالية";return}
+  if(n.length<4){er.textContent="كلمة السر الجديدة 4 أحرف على الأقل";return}
+  if(n!==n2){er.textContent="كلمتا السر الجديدتان غير متطابقتين";return}
+  if(n===o){er.textContent="الجديدة نفس الحالية";return}
+  er.textContent="";busy("⏳ جارٍ الحفظ","");
+  try{
+    const r=await api({t:"pw",u:LG.u,p:o,np:n},25000);unbusy();
+    if(r&&r.ok){LG.p=n;ls.s("lgp",n);ls.s("lgt",today());$("#pfPw").hidden=true;$("#pfMain").hidden=false;toast("✓ تم تغيير كلمة السر");return}
+    if(r&&r.bad)er.textContent="كلمة السر الجديدة غير مقبولة (4 إلى 40 حرفاً)";
+    else if(r&&r.auth==="locked")er.textContent="محاولات كثيرة، جرّب بعد 15 دقيقة";
+    else if(r&&r.auth==="off")er.textContent="هذا الحساب موقوف";
+    else if(r&&r.auth)er.textContent="كلمة السر الحالية غير صحيحة";
+    else er.textContent="ما تم الحفظ، جرّب مرة ثانية";
+  }catch(e){unbusy();er.textContent="تعذّر الاتصال، جرّب بعد قليل"}
+};
+function doLogout(clear){
+  if(S.edit)endEdit(!clear);
+  if(clear){ls.s("ata_cid","");S.cart=[];S.n={};S.u={};save();$("#gnote").value=""}
+  ["lgu","lgp","lgt","lgwa","lgd","shop","phone","ata_pend"].forEach(k=>ls.s(k,""));
+  location.reload();
+}
+function askLogout(){
+  if(S.cart.length)busy("🚪 تسجيل الخروج","عندك "+S.cart.length+" مادة بالسلة. هل تريد إفراغها؟ (ننصح بإفراغها حتى لا تُرسل باسم محل آخر)",[
+    ["إفراغ السلة والخروج","",()=>{unbusy();doLogout(true)}],
+    ["خروج مع الاحتفاظ بالسلة"," ghost",()=>{unbusy();doLogout(false)}],
+    ["رجوع"," lnk",unbusy]]);
+  else ask("تسجيل الخروج من هذا الحساب؟",()=>doLogout(true));
+}
 /* ===== المفضلة وطلبتها سابقاً + نقطة التغييرات ===== */
 const FAV_MAX=150;
 let FADD=new Set(),FDEL=new Set(),favLast=0,favT=0,favBusy=false,favFails=0;
