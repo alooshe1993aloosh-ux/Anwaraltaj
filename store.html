@@ -310,8 +310,8 @@ textarea{resize:vertical;min-height:60px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #busy .btn{margin-top:8px}
 #themeBtn{display:none}
-.nm{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);max-width:170px;cursor:pointer}
-.nm i{font-style:normal}.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profBtn{position:relative;overflow:visible}
+#profBtn .pn{position:absolute;top:calc(100% + 3px);left:0;max-width:100px;font-size:11px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;pointer-events:none}
 .pf-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2,rgba(255,255,255,.5));margin-bottom:12px}
 .pf-av{width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex:none}
 .pf-card b{display:block;font-size:16px}.pf-card small{color:var(--mute);font-size:13px}
@@ -449,7 +449,7 @@ textarea{resize:vertical;min-height:60px}
         <div class="sub"><span class="badge-dot"></span><span>جملة المواد الغذائية والمنظفات</span></div>
       </div>
       <div class="actions">
-        <button class="icon-btn" id="profBtn" type="button" aria-label="حسابي" hidden>👤</button>
+        <button class="icon-btn" id="profBtn" type="button" aria-label="حسابي" hidden>👤<span class="pn" id="nameTxt"></span></button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">🌓</button>
       </div>
     </div>
@@ -474,7 +474,7 @@ textarea{resize:vertical;min-height:60px}
 </div>
 
 <main class="wrap">
-  <div class="meta-bar"><span id="countLbl"></span><button class="nm" id="nameChip" type="button" hidden><i>👤</i><span id="nameTxt"></span></button></div>
+  <div class="meta-bar"><span id="countLbl"></span></div>
   <div id="againWrap"></div>
   <div class="grid" id="list"></div>
   <div id="sentinel" hidden><button class="btn ghost" id="moreBtn" type="button">عرض المزيد</button></div>
@@ -956,7 +956,7 @@ function lgDone(r,u,p){
   $("#mineBtn").hidden=false;$("#profBtn").hidden=false;nameInit();prevInit();favInit(r);
   if(!LG.in){LG.in=1;ev("in","");track();setTimeout(mineBoot,2500)}
 }
-function forceLogin(msg){ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#profBtn").hidden=true;$("#nameChip").hidden=true;$("#lg").style.display="";lgAsk(msg)}
+function forceLogin(msg){ls.s("lgp","");ls.s("lgt","");$("#mineBtn").hidden=true;$("#profBtn").hidden=true;$("#lg").style.display="";lgAsk(msg)}
 function lgAsk(msg){$("#lgMsg").textContent="سجّل دخولك لمتابعة الطلب";$("#lgForm").hidden=false;$("#lgErr").textContent=msg||""}
 async function gate(){
   if(!lgOn()){$("#lg").style.display="none";track();return}
@@ -1290,7 +1290,7 @@ function shortName(n){
   return o.join(" ");
 }
 function nameInit(){
-  const n=ls.g("shop")||"";$("#nameTxt").textContent=shortName(n);$("#nameChip").hidden=!n;
+  $("#nameTxt").textContent=shortName(ls.g("shop")||"");
 }
 function openProf(){
   const n=ls.g("shop")||"",ph=ls.g("phone")||"";
@@ -1300,7 +1300,7 @@ function openProf(){
   $("#pfMain").hidden=false;$("#pfPw").hidden=true;$("#prof").classList.add("open");
 }
 const closeProf=()=>$("#prof").classList.remove("open");
-$("#profBtn").onclick=openProf;$("#nameChip").onclick=openProf;$("#pfClose").onclick=closeProf;
+$("#profBtn").onclick=openProf;$("#pfClose").onclick=closeProf;
 $("#prof").addEventListener("click",e=>{
   if(e.target.id==="prof"){closeProf();return}
   const b=e.target.closest("[data-pa]");if(!b)return;
