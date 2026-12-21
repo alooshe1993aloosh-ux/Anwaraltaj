@@ -354,10 +354,8 @@ textarea{resize:vertical;min-height:60px}
 .chips button.spc-prev.sel{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 :root[data-theme="dark"] .chips button.spc-fav:not(.sel){background:#3a2f0a;color:#ffd54f}
 #bar .wrap{flex-wrap:wrap}
-#cartLine,#editBar{flex-basis:100%}
-#cartLine{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
-#cartLine[hidden]{display:none}
-#cartClear,#clearCart{background:none;border:0;color:#e5635a;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+#editBar{flex-basis:100%}
+#clearCart{background:none;border:0;color:#e5635a;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
 #clearCart{display:block;margin:4px auto}
 #sheet .rrow{border:2px solid var(--line-2);border-radius:14px;padding:10px;margin-bottom:8px}
 #sheet #close{border:2px dashed var(--acc);color:var(--acc);margin-bottom:10px}
@@ -497,7 +495,6 @@ textarea{resize:vertical;min-height:60px}
 <div id="bar">
   <div class="wrap">
     <div id="editBar" hidden><span>✏️ عم تعدّل طلبية <span id="editNum"></span>، ضيف مواد وبعدين احفظ</span><button type="button" id="editStop">إلغاء التعديل</button></div>
-    <div id="cartLine" hidden><b></b><button type="button" id="cartClear">إفراغ السلة</button></div>
     <button class="btn" id="open" disabled>اختر مواد لتبدأ الطلبية</button>
     <button class="mb" id="mineBtn" type="button" hidden aria-label="طلباتي السابقة">📋 طلباتي<br>السابقة<i class="dot" id="mineDot" hidden></i></button>
   </div>
@@ -831,7 +828,6 @@ function bar(){
   const n=S.cart.length,b=$("#open");
   b.disabled=!n;
   let tot=0;if(showPrices())S.cart.forEach(l=>{const it=byCode.get(String(l.c));if(it)tot+=priceOf(it,curU(it))*l.q});
-  $("#cartLine").hidden=!n||!!S.edit;$("#cartLine b").textContent="بالسلة "+n+" مادة";
   b.textContent=n?(S.edit?"مراجعة التعديل (":"مراجعة الطلبية (")+n+" صنف)"+(tot?" • "+fmt(tot)+" ل.س":""):"اختر مواد لتبدأ الطلبية";
 }
 
@@ -855,7 +851,7 @@ function revTotal(){
 const minOrd=()=>+((D.settings||{})["الحد الأدنى"])||0;
 function openSheet(){if(!S.cart.length)return;ev("cart",S.cart.length);$("#shop").value=ls.g("shop")||$("#shop").value;$("#phone").value=ls.g("phone")||$("#phone").value;revRender();$("#sheet").classList.add("open")}
 function closeSheet(){$("#sheet").classList.remove("open");repaintAll();if(view==="sel")render()}
-$("#open").onclick=openSheet;$("#cartClear").onclick=()=>ask("بدك تمسح كل مواد السلة؟",()=>{S.cart=[];S.n={};save();bar();repaintAll();if(view==="sel")render()});$("#close").onclick=closeSheet;
+$("#open").onclick=openSheet;$("#close").onclick=closeSheet;
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 $("#rev").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||b.dataset.a==="q")return;
@@ -1299,9 +1295,7 @@ function orderMsg(o){
 }
 let waTm=0;
 function showWabar(num){
-  const t=$("#waTxt");t.textContent="✅ انحفظت طلبيتك"+(num&&num!=="1"?" رقم "+num:"")+". ما أرسلت الرسالة؟";
-  $("#waAgain").hidden=!LASTMSG;$("#wabar").classList.add("show");
-  clearTimeout(waTm);waTm=setTimeout(()=>$("#wabar").classList.remove("show"),25000);
+  toast("✅ انحفظت طلبيتك"+(num&&num!=="1"?" رقم "+num:""));
 }
 $("#waAgain").onclick=()=>{if(LASTMSG)openWA(LASTMSG)};
 $("#waX").onclick=()=>{$("#wabar").classList.remove("show")};
