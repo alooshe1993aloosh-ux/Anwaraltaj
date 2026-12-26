@@ -601,8 +601,19 @@ let S={cart:[],u:{},n:{}};
 try{const j=JSON.parse(ls.g("ata_cart_v3")||"{}");if(j&&Array.isArray(j.cart))S=Object.assign({},j,{cart:j.cart,u:j.u||{},n:j.n||{}})}catch(e){}
 const save=()=>ls.s("ata_cart_v3",JSON.stringify(S));
 const qOf=c=>{const l=S.cart.find(x=>x.c==c);return l?l.q:0};
+/* ===== الحبوب اللي طردها 10 كغ: بالكيلو خمسات بس (البسمتي مستثنى) ===== */
+const KG5_EXTRA=["08040"],KG5_SKIP=[];   // رموز بتنضاف أو بتنشال من القاعدة
+function stepOf(c){
+  const it=byCode.get(String(c));if(!it)return 1;
+  const code=String(it.code).split("~")[0];
+  const ten=(Number(it.c2)===10||Number(it.c3)===10)&&/^(كيلو|كغ)$/.test(String(it.u1||"").trim());
+  const grain=String(it.cat||"").trim()==="حبوب"||KG5_EXTRA.includes(code);
+  return ten&&grain&&!KG5_SKIP.includes(code)&&!/بسمتي/.test(it.name)&&curU(it)==1?5:1;
+}
+const snapQ=(c,v)=>stepOf(c)===5&&v>0?Math.max(5,Math.round(v/5)*5):v;
+const enNum=v=>String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 function setQ(c,v){
-  v=Math.max(0,Math.min(9999,parseInt(v,10)||0));
+  v=snapQ(c,Math.max(0,Math.min(9995,parseInt(enNum(v),10)||0)));
   if(LG.u&&!ls.g("noTrack")){EVADD[c]=v;if(!evT)evT=setTimeout(evFlush,15000)}
   const i=S.cart.findIndex(x=>x.c==c);
   if(!v){if(i>=0)S.cart.splice(i,1)}else if(i<0)S.cart.push({c,q:v});else S.cart[i].q=v;
@@ -802,10 +813,10 @@ $("#list").addEventListener("click",e=>{
   const a=b.dataset.a;if(a==="q")return;
   const card_=b.closest(".item");if(!card_)return;
   const c=card_.dataset.c;if(!byCode.has(c))return;
-  if(a==="p")setQ(c,qOf(c)+1);
-  else if(a==="m")setQ(c,qOf(c)-1);
+  if(a==="p")setQ(c,qOf(c)+stepOf(c));
+  else if(a==="m")setQ(c,qOf(c)-stepOf(c));
   else if(a==="u"){
-    S.u[c]=+b.dataset.i;save();bar()}
+    S.u[c]=+b.dataset.i;if(qOf(c))setQ(c,qOf(c));save();bar()}
   else if(a==="n"){OPEN.has(c)?OPEN.delete(c):OPEN.add(c)}
   else if(a==="f"){toggleFav(c,b);return}
   else return;
@@ -857,7 +868,7 @@ $("#rev").addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||b.dataset.a==="q")return;
   const c=b.closest(".rrow").dataset.c,a=b.dataset.a;
   if(a==="n"){const i=b.previousElementSibling;i.hidden=false;b.remove();i.focus();return}
-  if(a==="p")setQ(c,qOf(c)+1);else if(a==="m")setQ(c,qOf(c)-1);else if(a==="x")setQ(c,0);
+  if(a==="p")setQ(c,qOf(c)+stepOf(c));else if(a==="m")setQ(c,qOf(c)-stepOf(c));else if(a==="x")setQ(c,0);
   if(!S.cart.length){closeSheet();return}
   revRender();
 });
@@ -948,6 +959,7 @@ function init(){
   items=(D.items||[]).filter(i=>i&&i.code&&i.name);
   byCode=new Map(items.map(i=>[String(i.code),i]));
   S.cart.forEach(l=>alias(l.c));S.cart=S.cart.filter(l=>byCode.has(String(l.c))&&l.q>0);
+  if(!S.edit){S.cart.forEach(l=>l.q=snapQ(l.c,l.q));save()}
   const st=D.settings||{};
   const pw=normPhone(st["رقم الواتساب"]);if(pw){WA=pw;TEL=pw.startsWith("963")?"0"+pw.slice(3):"+"+pw}
   const bt=st["نص الشريط"]||st["نص البانر"],bs=st["إظهار الشريط"]||st["إظهار البانر"];
