@@ -553,6 +553,7 @@ textarea{resize:vertical;min-height:60px}
       <button class="pf-row" data-pa="pw" type="button"><span>🔑 تغيير كلمة السر</span><span>›</span></button>
       <button class="pf-row" data-pa="req" type="button"><span>✏️ طلب تعديل اسم المحل أو الرقم</span><span>›</span></button>
       <button class="pf-row" data-pa="wa" type="button"><span>💬 تواصل معنا</span><span>واتساب ›</span></button>
+      <button class="pf-row" data-pa="skin" type="button"><span id="skinTxt">✨ الشكل البسيط</span><span>›</span></button>
       <button class="pf-row" data-pa="theme" type="button"><span>🌓 المظهر (فاتح / داكن)</span><span>›</span></button>
       <button class="pf-row pf-out" data-pa="out" type="button"><span>🚪 تسجيل الخروج / تبديل الحساب</span><span></span></button>
       <div class="pf-ver" id="pfVer"></div>
@@ -1494,10 +1495,10 @@ function mineBoot(){
 $("#dMine").onclick=()=>{$("#dNew").click();openMine()};
 (()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch("items.json?"+Date.now(),{signal:ac.signal}).finally(()=>clearTimeout(tm))})().then(r=>r.json()).then(j=>{if(j&&j.items&&j.items.length){D=j;init();try{localStorage.setItem("lastD",JSON.stringify(j))}catch(e){}}}).catch(()=>{}).then(()=>{gate()});
 </script>
-<!-- ===== الثيم البسيط (أزرق): قطعة مستقلة، التصميم القديم ما بيتغيّر ===== -->
+<!-- ===== الثيم البسيط (أخضر): قطعة مستقلة، التصميم القديم ما بيتغيّر ===== -->
 <style>
-body.simple{--bg:#f3f6fb;--surface:#fff;--surface-2:#eef3fb;--ink:#14213d;--ink-2:#27375c;--mute:#5d6b86;--line:#dbe3f0;--line-2:#9db7ea;--acc:#1d4ed8;--acc-hover:#1e40af;--acc-ink:#fff;--acc-soft:#e3ecfd;--gold:#1d4ed8;--gold-soft:#e3ecfd;--glass:#fff;--glass-border:#dbe3f0;--shadow-sm:none;--shadow:none;--radius:14px}
-:root[data-theme="dark"] body.simple{--bg:#0b1120;--surface:#141d31;--surface-2:#1b2740;--ink:#e8eefc;--ink-2:#c5d1ea;--mute:#93a3c4;--line:#27344f;--line-2:#3d5591;--acc:#7aa2ff;--acc-hover:#96b6ff;--acc-ink:#0b1120;--acc-soft:#1f2d4d;--gold:#7aa2ff;--gold-soft:#1f2d4d;--glass:#10182b;--glass-border:#27344f}
+body.simple{--bg:#f5f7f8;--surface:#fff;--surface-2:#eef4f3;--ink:#14213d;--ink-2:#27375c;--mute:#5d6b86;--line:#dde5e8;--line-2:#8cc4bd;--acc:#0f766e;--acc-hover:#0b5d57;--acc-ink:#fff;--acc-soft:#e0f2ef;--gold:#0f766e;--gold-soft:#e0f2ef;--glass:#fff;--glass-border:#dde5e8;--shadow-sm:none;--shadow:none;--radius:14px}
+:root[data-theme="dark"] body.simple{--bg:#0b1120;--surface:#141d31;--surface-2:#1b2740;--ink:#e8eefc;--ink-2:#c5d1ea;--mute:#93a3c4;--line:#27344f;--line-2:#3d5591;--acc:#4fd1c0;--acc-hover:#6fe0d0;--acc-ink:#06201c;--acc-soft:#153b36;--gold:#4fd1c0;--gold-soft:#153b36;--glass:#10182b;--glass-border:#27344f}
 body.simple #bg,body.simple #bgLogo,body.simple .item .thumb,body.simple .item::before,body.simple .logo-box{display:none}
 body.simple header,body.simple #bar .wrap{backdrop-filter:none;-webkit-backdrop-filter:none}
 body.simple .item{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px;margin-bottom:8px;position:relative;backdrop-filter:none;transform:none;animation:none}
@@ -1507,18 +1508,18 @@ body.simple .item .fav{position:absolute;top:6px;left:6px}
 body.simple .item .nm{font-size:17px;font-weight:700}
 body.simple .item .cat-tag:not(:has(.bdg)){display:none}
 body.simple .item .units button{min-height:40px;padding:0 14px;font-size:14px}
-body.simple .item .qty{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px;width:100%}
-body.simple .item .qty button{width:48px;height:44px;border-radius:12px;font-size:22px}
-body.simple .item .qty input{width:72px;height:44px;font-size:20px;text-align:center}
+body.simple .item .qty{display:flex!important;flex-direction:row!important;direction:rtl;justify-content:flex-end;align-items:center;gap:8px;width:100%!important;height:auto!important;opacity:1!important;visibility:visible!important;background:none;border:0;padding:0}
+body.simple .item .qty button{display:flex!important;align-items:center;justify-content:center;flex:none;width:52px!important;height:46px!important;padding:0;border:2px solid var(--acc)!important;border-radius:12px;background:var(--surface)!important;color:var(--acc)!important;font-size:28px!important;font-weight:800;line-height:1;opacity:1!important;visibility:visible!important}
+body.simple .item .qty button.plus{background:var(--acc)!important;color:var(--acc-ink)!important}
+body.simple .item .qty input{flex:none;width:76px!important;height:46px!important;font-size:20px;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line)!important;border-radius:12px}
 </style>
 <script>
 (()=>{
-  const bar=document.querySelector("header .actions");if(!bar)return;
-  const b=document.createElement("button");b.type="button";b.className="icon-btn";
-  const set=on=>{document.body.classList.toggle("simple",on);b.textContent=on?"🎨 الكلاسيكي":"✨ البسيط"};
+  const row=document.querySelector('[data-pa="skin"]'),txt=document.getElementById("skinTxt");if(!row)return;
+  const set=on=>{document.body.classList.toggle("simple",on);txt.textContent=on?"🎨 الشكل الكلاسيكي":"✨ الشكل البسيط"};
   let on=false;try{on=localStorage.getItem("anwar_simple")==="1"}catch(e){}
-  b.onclick=()=>{on=!on;set(on);try{localStorage.setItem("anwar_simple",on?"1":"0")}catch(e){}};
-  bar.appendChild(b);set(on);
+  row.addEventListener("click",()=>{on=!on;set(on);try{localStorage.setItem("anwar_simple",on?"1":"0")}catch(e){}});
+  set(on);
 })();
 </script>
 </body></html>
