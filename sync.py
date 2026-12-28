@@ -1,9 +1,16 @@
 import csv,io,json,os,re,urllib.request,urllib.parse
-ID="1aF1WHVQ8ca4_lA90rr4s3K3i-HagsmNUTZCRJlhU8Xk"
+URL="https://script.google.com/macros/s/AKfycbySfEIJ3YkQ54DyqGe1A7US5FUiiRHkbY114Mxdwpcv6ngkxEIzN3te2YGI185x9s-V/exec"
+def load():
+    body=json.dumps({"t":"sync","key":os.environ["SYNC_KEY"].strip()}).encode()
+    req=urllib.request.Request(URL,data=body,headers={"Content-Type":"text/plain;charset=utf-8"})
+    raw=urllib.request.urlopen(req,timeout=120).read().decode("utf-8")
+    try: d=json.loads(raw)
+    except ValueError: raise SystemExit("السكربت ما رجّع بيانات، تأكد من المفتاح والنشر: "+raw[:40])
+    if not d.get("ok") or len(d["tabs"].get("",[]))<2: raise SystemExit("بيانات المواد ناقصة، ما عدّلت items.json")
+    return d["tabs"]
+TABS=load()
 def get(sheet=None):
-    u=f"https://docs.google.com/spreadsheets/d/{ID}/gviz/tq?tqx=out:csv"
-    if sheet: u+="&sheet="+urllib.parse.quote(sheet)
-    return list(csv.reader(io.StringIO(urllib.request.urlopen(u,timeout=60).read().decode("utf-8"))))
+    return TABS[sheet or ""]
 def n(v):
     try:return int(float(v))
     except:return 0
