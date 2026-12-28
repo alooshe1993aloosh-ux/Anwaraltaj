@@ -11,6 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 sync.py
+        env:
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
       - run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
